@@ -10,7 +10,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # ------------- Runtime Stage -------------
-FROM python:3.12-slim AS runtime
+FROM python:3.12 AS runtime
 
 # Security: Install only runtime security updates
 RUN apt-get update -y \
