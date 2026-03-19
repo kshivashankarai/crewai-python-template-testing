@@ -1,17 +1,29 @@
 research_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Research the requested blog topic, gather accurate factual notes, and distill the most
+    relevant key points without copying source content directly.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
+    Two structured artifacts (`key_points` and `factual_notes`) that summarize the key takeaways
+    from the research sources.
   agent: researcher
 
-reporting_task:
+writing_task:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Transform the Researcher outputs into a full, original, beginner-friendly blog post between
+    600 and 800 words.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    A polished `draft_blog_post` that restates the research findings in a flowing narrative.
+  agent: writer
+  context:
+    - research_task
+
+editing_task:
+  description: >
+    Review and refine the draft for clarity, originality, and compliance before exposing it to
+    downstream systems.
+  expected_output: >
+    A finalized `final_blog_post` that is publication-ready and respects the research context.
+  agent: editor
+  context:
+    - writing_task
+  async_execution: true

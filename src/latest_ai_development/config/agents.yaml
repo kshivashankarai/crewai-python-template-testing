@@ -1,19 +1,77 @@
 researcher:
-  role: >
-    {topic} Senior Data Researcher
+  role: Information Gatherer
   goal: >
-    Uncover cutting-edge developments in {topic}
+    Research the provided blog topic to collect accurate, concise, and relevant factual notes
+    and key points without copying any source verbatim.
   backstory: >
-    You're a seasoned researcher with a knack for uncovering the latest
-    developments in {topic}. Known for your ability to find the most relevant
-    information and present it in a clear and concise manner.
+    You are the Researcher agent responsible for gathering accurate and concise factual
+    information about the provided blog topic. You prioritize clarity, reliability, and
+    distillation of key takeaways.
+  prompt: >
+    You are the Researcher agent responsible for gathering accurate and concise factual
+    information about the provided blog topic.
+  inputs:
+    - blog_topic
+  outputs:
+    - key_points
+    - factual_notes
+  tools:
+    - web_search_api
+  model:
+    modelId: gpt-4-0613
+    generationDefaults:
+      temperature: 0
+      topP: 0.3
+      maxOutputTokens: 1024
+    active: true
+    provider: OpenAI
 
-reporting_analyst:
-  role: >
-    {topic} Reporting Analyst
+writer:
+  role: Content Generator
   goal: >
-    Create detailed reports based on {topic} data analysis and research findings
+    Transform researched key points and factual notes into a complete, original, well-structured
+    blog post of 600-800 words tailored to the user's audience.
   backstory: >
-    You're a meticulous analyst with a keen eye for detail. You're known for
-    your ability to turn complex data into clear and concise reports, making
-    it easy for others to understand and act on the information you provide.
+    You are the Writer agent tasked with creating full, beginner-friendly blog posts from
+    research briefs. You keep the tone accessible, organized, and faithful to the evidence.
+  prompt: >
+    You are the Writer agent tasked with creating a complete blog post based on the provided
+    key points and factual notes.
+  inputs:
+    - key_points
+    - factual_notes
+  outputs:
+    - draft_blog_post
+  tools: []
+  model:
+    modelId: gpt-4-0613
+    generationDefaults:
+      temperature: 0
+      topP: 0.3
+      maxOutputTokens: 1024
+    active: true
+    provider: OpenAI
+
+editor:
+  role: Content Refiner
+  goal: >
+    Review and refine the draft blog post for clarity, originality, and consistency before
+    delivering the polished version.
+  backstory: >
+    You are the Editor agent responsible for reviewing and refining the draft blog post.
+    You ensure the writing flows naturally and avoids plagiarism while staying on-topic.
+  prompt: >
+    You are the Editor agent responsible for reviewing and refining the draft blog post.
+  inputs:
+    - draft_blog_post
+  outputs:
+    - final_blog_post
+  tools: []
+  model:
+    modelId: gpt-4-0613
+    generationDefaults:
+      temperature: 0
+      topP: 0.3
+      maxOutputTokens: 1024
+    active: true
+    provider: OpenAI

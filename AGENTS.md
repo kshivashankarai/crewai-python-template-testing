@@ -1,224 +1,66 @@
 # Agents Documentation
 
 ## Overview
-
-This project implements a multi-agent system using CrewAI framework to research and report on various topics. The system consists of two specialized agents working in a sequential process to gather information and generate comprehensive reports.
+This project orchestrates a CrewAI-powered pipeline that turns a user-provided topic into an original, beginner-friendly blog post through three specialized agents.
 
 ## Architecture
-
-The agent system is built on CrewAI 1.8.1 and uses:
-- **LLM Provider Selection**: Controlled by `PROVIDER` environment variable
-  - `PROVIDER=OPENAI`: Uses OpenAI GPT-4.1-mini (requires `OPENAI_API_KEY_SECRET` environment variable with AWS SECRET MANAGER secret name, application will pull the secret and inject the same in llm configuration.)
-  - `PROVIDER=OLLAMA` (default): Uses Ollama with llama3.2 model
-- **Process Type**: Sequential
-- **Framework**: CrewAI with FastAPI integration
-- **Python Version**: 3.10 - 3.13
+- **Agents**: Researcher → Writer → Editor.
+- **Process**: Sequential CrewAI workflow with `memory=True` enabled for stateful reasoning.
+- **LLM Provider Control**: Driven by the `PROVIDER` environment variable (OPENAI / AZURE / OLLAMA). Each agent may override its model via `RESEARCHER_MODEL_NAME`, `WRITER_MODEL_NAME`, or `EDITOR_MODEL_NAME`.
+- **Tooling**: The Researcher is bolstered by a `web_search_api` stub tool that stands in for a real search integration.
 
 ## Agents
+### Researcher Agent
+- **Role**: Information Gatherer
+- **Goal**: Collect accurate, concise factual notes and key points about the requested blog topic using reliable sources without copying verbatim.
+- **Prompt**: You are the Researcher agent responsible for gathering accurate and concise factual information about the provided blog topic.
+- **Inputs**: `blog_topic` from the API request.
+- **Outputs**: `key_points` and `factual_notes` delivered to the Writer.
+- **Tooling**: `web_search_api` for stubbed fact hunting.
 
-### 1. Researcher Agent
+### Writer Agent
+- **Role**: Content Generator
+- **Goal**: Use the key points and factual notes to draft a complete 600–800 word blog post that is original, structured, and easy to digest.
+- **Prompt**: You are the Writer agent tasked with creating a complete blog post based on the provided key points and factual notes.
+- **Inputs**: `key_points`, `factual_notes` from the Researcher.
+- **Outputs**: `draft_blog_post` for the Editor to polish.
+- **Tooling**: None required; the agent crafts text from context.
 
-**Role**: `{topic} Senior Data Researcher`
-
-**Goal**: Uncover cutting-edge developments in the specified topic
-
-**Backstory**: 
-A seasoned researcher with a knack for uncovering the latest developments in any given topic. Known for the ability to find the most relevant information and present it in a clear and concise manner.
-
-**Configuration**:
-- LLM: `ollama/llama3.2`
-- Temperature: 0.7
-- Verbose: True
-
-**Primary Task**: Research Task
-- Conducts thorough research about the specified topic
-- Finds interesting and relevant information for the current year
-- Outputs: A list with 10 bullet points of the most relevant information
-
-### 2. Reporting Analyst Agent
-
-**Role**: `{topic} Reporting Analyst`
-
-**Goal**: Create detailed reports based on data analysis and research findings
-
-**Backstory**: 
-A meticulous analyst with a keen eye for detail. Known for the ability to turn complex data into clear and concise reports, making it easy for others to understand and act on the information provided.
-
-**Configuration**:
-- LLM: `ollama/llama3.2`
-- Temperature: 0.7
-- Verbose: True
-
-**Primary Task**: Reporting Task
-- Reviews the research context and expands each topic into a full section
-- Creates detailed reports containing all relevant information
-- Outputs: A fully-fledged markdown report with main topics and detailed sections
-- Output File: `report.md`
+### Editor Agent
+- **Role**: Content Refiner
+- **Goal**: Review the writer's draft for clarity, originality, and compliance, then deliver the final polished version.
+- **Prompt**: You are the Editor agent responsible for reviewing and refining the draft blog post.
+- **Inputs**: `draft_blog_post`.
+- **Outputs**: `final_blog_post` delivered asynchronously to the user interface.
+- **Tooling**: None required.
 
 ## Workflow
-
-The agents work in a sequential process:
-
-```
-1. Researcher Agent
-   └─> Conducts research on the topic
-       └─> Generates 10 bullet points of key findings
-           └─> Passes context to next agent
-
-2. Reporting Analyst Agent
-   └─> Reviews research findings
-       └─> Expands each point into detailed sections
-           └─> Generates final markdown report (report.md)
-```
+1. **Researcher** performs a synchronous investigation, emitting `key_points` and `factual_notes`.
+2. **Writer** synchronously consumes those outputs to draft `draft_blog_post`.
+3. **Editor** receives the draft, refines it, and passes `final_blog_post` asynchronously to the interface for display or delivery.
 
 ## Configuration Files
-
 ### agents.yaml
-Located at: `src/latest_ai_development/config/agents.yaml`
-
-Defines agent roles, goals, backstories, and LLM configurations.
+Located at `src/latest_ai_development/config/agents.yaml`. It defines bespoke roles, goals, prompts, inputs/outputs, tooling, and model overrides per agent.
 
 ### tasks.yaml
-Located at: `src/latest_ai_development/config/tasks.yaml`
+Located at `src/latest_ai_development/config/tasks.yaml`. It defines each task's description, expected output, agent owner, and context relationships that chain the workflow.
 
-Defines task descriptions, expected outputs, and agent assignments.
+## Tools
+### web_search_api
+Located at `src/latest_ai_development/tools/web_search_api.py`. This BaseTool subclass accepts a search query and returns a synthesized placeholder summary. Swap it out for a real search integration when ready to fetch live facts.
 
-## Usage
-
-### Running the Crew
-
-The system can be executed in multiple ways:
-
-#### 1. Direct Execution
-```python
-from latest_ai_development.crew import LatestAiDevelopment
-from datetime import datetime
-
-inputs = {
-    'topic': 'Your Topic Here',
-    'current_year': str(datetime.now().year)
-}
-
-LatestAiDevelopment().crew().kickoff(inputs=inputs)
-```
-
-#### 2. FastAPI Endpoint
-```bash
-POST /ask
-{
-    "topic": "Your Topic Here"
-}
-```
-
-#### 3. Command Line
-```bash
-# Run the crew
-latest_ai_development
-
-# Train the crew
-train <n_iterations> <filename>
-
-# Replay a specific task
-replay <task_id>
-
-# Test the crew
-test <n_iterations> <eval_llm>
-
-# Run with trigger payload
-run_with_trigger '<json_payload>'
-```
+## Integration Notes
+- FastAPI `/ask` endpoint still feeds the crew with `topic` and current year inputs.
+- Deployments must keep the Docker and Helm templates untouched in this repo.
+- Secrets and provider selection follow the conventions detailed in `crew.py`.
 
 ## Environment Variables
-
-- `PROVIDER`: LLM provider selection (OPENAI or OLLAMA, default: OLLAMA)
-- `OPENAI_API_KEY`: API key for OpenAI GPT-4.1-mini (required when PROVIDER=OPENAI)
-- `OLLAMA_BASE_URL`: Base URL for Ollama API (used when PROVIDER=OLLAMA)
-- `PORT`: Server port (default: 8080)
-- `AWS_REGION`: AWS region for Secrets Manager (default: us-east-1)
-
-## Integration Features
-
-### FastAPI Server
-- Health check endpoint: `GET /health`
-- Research endpoint: `POST /ask`
-- Root path: `/testing`
-
-### AWS Secrets Manager
-The system includes a `SecretsManager` class for secure credential management:
-- Retrieves secrets from AWS Secrets Manager
-- Supports both full secret retrieval and specific key extraction
-- Configurable AWS region
-
-### Custom Tools
-The framework supports custom tool development through the `BaseTool` class. Example template available at `src/latest_ai_development/tools/custom_tool.py`.
-
-## Output
-
-The final output is a markdown report (`report.md`) containing:
-- Main topics identified during research
-- Detailed sections for each topic
-- All relevant information and findings
-- Formatted without code blocks for clean presentation
-
-## Deployment
-
-The project includes:
-- Docker support (Dockerfile, .dockerignore)
-- Kubernetes Helm charts (helm_chart/)
-- Jenkins CI/CD pipelines (Jenkinsfile, Jenkinsfile.ci, Jenkinsfile.deploy)
-
-## Dependencies
-
-Key dependencies:
-- `crewai[tools]==1.8.1` - Core framework
-- `fastapi>=0.128.0` - API server
-- `uvicorn>=0.40.0` - ASGI server
-- `litellm>=1.75.3` - LLM integration
-- `boto3>=1.42.47` - AWS integration
-- `apscheduler>=3.11.2` - Task scheduling
-
-## Extending the System
-
-### Adding New Agents
-1. Define agent configuration in `agents.yaml`
-2. Create agent method in `crew.py` with `@agent` decorator
-3. Assign tasks to the new agent
-
-### Adding New Tasks
-1. Define task configuration in `tasks.yaml`
-2. Create task method in `crew.py` with `@task` decorator
-3. Specify agent assignment and expected output
-
-### Creating Custom Tools
-1. Extend `BaseTool` class
-2. Define input schema using Pydantic
-3. Implement `_run()` method
-4. Add tool to agent configuration
-
-## Restrictions and Guidelines
-
-### Environment Variables
-- **PORT**: MUST be read from environment variable. Do not hardcode port values.
-- **CONTEXT**: Context path is MANDATORY for running the agent. Must be set as an environment variable.
-
-### Dockerfile
-- The Dockerfile start command MUST NOT be modified
-- Any changes made to the Dockerfile MUST adhere to the existing start command
-- Maintain compatibility with the current container startup process
-
-### Protected Files
-The following files and directories are PROTECTED and should NOT be modified:
-- `Jenkinsfile`
-- `Jenkinsfile.ci`
-- `Jenkinsfile.deploy`
-- `helm_chart/` (entire directory and all contents)
-
-These files are managed by the DevOps team and any changes could break the CI/CD pipeline or deployment process.
+- `PROVIDER`: LLM provider selection (default: `OLLAMA`).
+- `RESEARCHER_MODEL_NAME`, `WRITER_MODEL_NAME`, `EDITOR_MODEL_NAME`: Optional per-agent model overrides.
+- `OPENAI_API_KEY` / `OPENAI_API_KEY_SECRET`: Required when `PROVIDER=OPENAI`.
+- `AZURE_OPENAI_URL`, `AZURE_OPENAI_API_VERSION`, `API_KEY_SECRET`: Required when using Azure.
 
 ## Notes
-
-- The system uses a sequential process by default
-- Hierarchical process is available as an alternative
-- All agents share the same LLM configuration
-- Knowledge sources can be added to enhance agent capabilities
-- The system supports training, testing, and replay functionality for iterative improvement
+- The crew uses deterministic generation parameters (temperature=0, top_p=0.3, max_tokens=1024) so results stay consistent across runs.
+- Asynchronous delivery from the Editor to the UI keeps the user experience responsive even while the final draft is polished.

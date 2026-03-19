@@ -94,7 +94,7 @@ def build_llm(
 
 @CrewBase
 class LatestAiDevelopment():
-    """LatestAiDevelopment crew"""
+    """A multi-agent system designed to automatically generate high-quality, original, beginner-friendly blog posts on any user-provided topic. The system consists of three agents: Researcher, Writer, and Editor."""
 
     agents: List[BaseAgent]
     tasks: List[Task]
@@ -122,25 +122,29 @@ class LatestAiDevelopment():
     provider = os.getenv("PROVIDER", "OLLAMA").upper()
 
     # -------------------------------------------------------------------------
-    # Add proper comments to understand by llm
-    # These values directly map to your requirement:
-    #
-    # Researcher:   temperature=0, top_p=0.3, max_tokens=1024
-    # Reporting Analyst:    temperature=0.2, top_p=0.8, max_tokens=1500
+    # LLM defaults aligned with the automatic blog post generation workflow.
+    # Researcher, Writer, and Editor all default to deterministic sampling so outputs
+    # remain consistent between runs.
     # -------------------------------------------------------------------------
     AGENT_LLM_SETTINGS: Dict[str, Dict[str, Any]] = {
         "researcher": {
-            "model": "gpt-4.1-mini",
-            "temperature": 0.1,
+            "model": "gpt-4-0613",
+            "temperature": 0,
             "top_p": 0.3,
             "max_tokens": 1024,
         },
-        "reporting_analyst": {
-            "model": "gpt-4.1-mini",
-            "temperature": 0.2,
-            "top_p": 0.8,
-            "max_tokens": 1500,
-        }
+        "writer": {
+            "model": "gpt-4-0613",
+            "temperature": 0,
+            "top_p": 0.3,
+            "max_tokens": 1024,
+        },
+        "editor": {
+            "model": "gpt-4-0613",
+            "temperature": 0,
+            "top_p": 0.3,
+            "max_tokens": 1024,
+        },
     }
 
     def _get_generation_param(
@@ -173,14 +177,15 @@ class LatestAiDevelopment():
 
         cfg = self.AGENT_LLM_SETTINGS[agent_key]
 
-        model_name = cfg.get("model")
+        env_model_key = f"{agent_key.upper()}_MODEL_NAME"
+        model_name = cfg.get("model") or os.getenv(env_model_key)
 
         temperature = self._get_generation_param(
-            cfg, "temperature", "DEFAULT_TEMPERATURE", 0.1, float
+            cfg, "temperature", "DEFAULT_TEMPERATURE", 0.0, float
         )
 
         top_p = self._get_generation_param(
-            cfg, "top_p", "DEFAULT_TOP_P", 0.9, float
+            cfg, "top_p", "DEFAULT_TOP_P", 0.3, float
         )
 
         max_tokens = self._get_generation_param(
@@ -204,11 +209,19 @@ class LatestAiDevelopment():
         )
 
     @agent
-    def reporting_analyst(self) -> Agent:
+    def writer(self) -> Agent:
         return Agent(
-            config=self.agents_config['reporting_analyst'],  # type: ignore[index]
+            config=self.agents_config['writer'],  # type: ignore[index]
             verbose=True,
-            llm=self._llm_for_agent("reporting_analyst"),
+            llm=self._llm_for_agent("writer"),
+        )
+
+    @agent
+    def editor(self) -> Agent:
+        return Agent(
+            config=self.agents_config['editor'],  # type: ignore[index]
+            verbose=True,
+            llm=self._llm_for_agent("editor"),
         )
 
 
@@ -222,10 +235,16 @@ class LatestAiDevelopment():
         )
 
     @task
-    def reporting_task(self) -> Task:
+    def writing_task(self) -> Task:
         return Task(
-            config=self.tasks_config['reporting_task'],  # type: ignore[index]
-            output_file='report.md'
+            config=self.tasks_config['writing_task'],  # type: ignore[index]
+        )
+
+    @task
+    def editing_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['editing_task'],  # type: ignore[index]
+            async_execution=True,
         )
 
 
@@ -240,6 +259,7 @@ class LatestAiDevelopment():
             tasks=self.tasks,    # Automatically created by the @task decorator
             process=Process.sequential,
             verbose=True,
+            memory=True,
             tracing=True,
             # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
         )
