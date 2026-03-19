@@ -1,1 +1,0 @@
-# crewai-python-template-testing
