@@ -12,7 +12,7 @@ The agent system is built on CrewAI 1.8.1 and uses:
   - `PROVIDER=OLLAMA` (default): Uses Ollama with llama3.2 model
 - **Process Type**: Sequential
 - **Framework**: CrewAI with FastAPI integration
-- **Python Version**: 3.10 - 3.13
+- **Python Version**: 3.10 - 3.12
 
 ## Agents
 
