@@ -47,8 +47,8 @@ crewai create crew latest-ai-development
 | fastapi-sso | `>=0.17.0` |
 | email-validator | `>=2.3.0` |
 | Hatchling (build backend) | Not specified |
-| Docker (runtime image) | `python:3.13-slim` |
-| Docker (builder image) | `ghcr.io/astral-sh/uv:python3.13-bookworm` |
+| Docker (runtime image) | `python:3.12-slim` |
+| Docker (builder image) | `ghcr.io/astral-sh/uv:python3.12-bookworm` |
 | Helm Chart | `version: 0.1.0` (chart), `appVersion: "1.0"` |
 
 - **Package manager detected:** `uv`
@@ -143,7 +143,7 @@ Conventions used (based on the available code):
 Based on the available code, a typical local setup looks like:
 
 **Prerequisites**
-- Python in the supported range: `>=3.10,<3.14` (also see Docker images using Python 3.13).
+- Python in the supported range: `>=3.10,<3.14` (also see Docker images using Python 3.12).
 - `uv` (detected via `uv.lock`).
 
 **Install dependencies**
