@@ -1,7 +1,11 @@
 # ------------- Builder Stage -------------
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS builder
+FROM python:3.12-slim AS builder
 
 WORKDIR /app
+
+# Ensure pip and uv are available for dependency installation
+RUN python -m pip install --upgrade pip \
+    && pip install uv
 
 # Copy dependency files do NOT try to install the project (sources aren’t here yet)
 COPY pyproject.toml uv.lock ./
@@ -10,7 +14,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # ------------- Runtime Stage -------------
-FROM python:3.13-slim AS runtime
+FROM python:3.12-slim AS runtime
 
 # Security: Install only runtime security updates
 RUN apt-get update -y \
