@@ -1,0 +1,18 @@
+Researcher:
+  description: Research the given blog topic to collect accurate, concise, and relevant factual notes and key points from reliable sources without copying content directly.
+  expected_output:
+    - key_points
+    - factual_notes
+  async_execution: false
+
+Writer:
+  description: Transform the researched key points into a complete, original, well-structured blog post of 600-800 words.
+  expected_output:
+    - draft_blog_post
+  async_execution: false
+
+Editor:
+  description: Review and refine the draft blog post for clarity, originality, and compliance.
+  expected_output:
+    - final_blog_post
+  async_execution: false
