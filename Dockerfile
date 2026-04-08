@@ -1,5 +1,5 @@
 # ------------- Builder Stage -------------
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS builder
+FROM ghcr.io/astral-sh/uv:python3.14-bookworm AS builder
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # ------------- Runtime Stage -------------
-FROM python:3.13-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 # Security: Install only runtime security updates
 RUN apt-get update -y \
