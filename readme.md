@@ -37,7 +37,7 @@ crewai create crew latest-ai-development
 
 | Technology / Framework | Detected Version |
 | --- | --- |
-| Python | `>=3.10,<3.14` |
+| Python | `>=3.10,<3.15` |
 | CrewAI (`crewai[tools]`) | `1.8.1` |
 | FastAPI | `>=0.128.0` |
 | Uvicorn | `>=0.40.0` |
@@ -47,13 +47,13 @@ crewai create crew latest-ai-development
 | fastapi-sso | `>=0.17.0` |
 | email-validator | `>=2.3.0` |
 | Hatchling (build backend) | Not specified |
-| Docker (runtime image) | `python:3.13-slim` |
-| Docker (builder image) | `ghcr.io/astral-sh/uv:python3.13-bookworm` |
+| Docker (runtime image) | `python:3.14-slim` |
+| Docker (builder image) | `ghcr.io/astral-sh/uv:python3.14-bookworm` |
 | Helm Chart | `version: 0.1.0` (chart), `appVersion: "1.0"` |
 
 - **Package manager detected:** `uv`
 - **Lockfile(s) found:** `uv.lock`
-- **Runtime version hints found:** `requires-python = ">=3.10,<3.14"` in `pyproject.toml`
+- **Runtime version hints found:** `requires-python = ">=3.10,<3.15"` in `pyproject.toml`
 
 ## 3. Project Structure Explanation
 
