@@ -130,16 +130,22 @@ class LatestAiDevelopment():
     # -------------------------------------------------------------------------
     AGENT_LLM_SETTINGS: Dict[str, Dict[str, Any]] = {
         "researcher": {
-            "model": "gpt-4.1-mini",
-            "temperature": 0.1,
+            "model": "gpt-4-0613",
+            "temperature": 0,
             "top_p": 0.3,
             "max_tokens": 1024,
         },
-        "reporting_analyst": {
-            "model": "gpt-4.1-mini",
-            "temperature": 0.2,
-            "top_p": 0.8,
-            "max_tokens": 1500,
+        "writer": {
+            "model": "gpt-4-0613",
+            "temperature": 0,
+            "top_p": 0.3,
+            "max_tokens": 1024,
+        },
+        "editor": {
+            "model": "gpt-4-0613",
+            "temperature": 0,
+            "top_p": 0.3,
+            "max_tokens": 1024,
         }
     }
 
@@ -197,50 +203,40 @@ class LatestAiDevelopment():
 
     @agent
     def researcher(self) -> Agent:
-        return Agent(
-            config=self.agents_config['researcher'],  # type: ignore[index]
-            verbose=True,
-            llm=self._llm_for_agent("researcher"),
-        )
+        return Agent(config=self.agents_config['researcher'], verbose=True, llm=self._llm_for_agent('researcher'))
 
     @agent
-    def reporting_analyst(self) -> Agent:
-        return Agent(
-            config=self.agents_config['reporting_analyst'],  # type: ignore[index]
-            verbose=True,
-            llm=self._llm_for_agent("reporting_analyst"),
-        )
+    def writer(self) -> Agent:
+        return Agent(config=self.agents_config['writer'], verbose=True, llm=self._llm_for_agent('writer'))
+
+    @agent
+    def editor(self) -> Agent:
+        return Agent(config=self.agents_config['editor'], verbose=True, llm=self._llm_for_agent('editor'))
 
 
     # To learn more about structured task outputs,
     # task dependencies, and task callbacks, check out the documentation:
     # https://docs.crewai.com/concepts/tasks#overview-of-a-task
     @task
-    def research_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['research_task'],  # type: ignore[index]
-        )
+    def researcher_task(self) -> Task:
+        return Task(config=self.tasks_config['researcher_task'])
 
     @task
-    def reporting_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['reporting_task'],  # type: ignore[index]
-            output_file='report.md'
-        )
+    def writer_task(self) -> Task:
+        return Task(config=self.tasks_config['writer_task'], context=[self.researcher_task()])
+
+    @task
+    def editor_task(self) -> Task:
+        return Task(config=self.tasks_config['editor_task'], context=[self.writer_task()])
 
 
     @crew
     def crew(self) -> Crew:
-        """Creates the LatestAiDevelopment crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
-
         return Crew(
-            agents=self.agents,  # Automatically created by the @agent decorator
-            tasks=self.tasks,    # Automatically created by the @task decorator
+            agents=self.agents,
+            tasks=self.tasks,
             process=Process.sequential,
             verbose=True,
             tracing=True,
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
         )
  

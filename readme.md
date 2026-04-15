@@ -171,3 +171,16 @@ PYTHONPATH=src uv run python -m latest_ai_development.main
 - For secure deployments, customers are expected to enable and configure TLS/HTTPS after creating the template repository under Helm charts.
 - While HTTP is supported, we strongly recommend using HTTPS for all production deployments.
 
+## Overview
+A multi-agent system designed to automatically generate high-quality, original, beginner-friendly blog posts on any user-provided topic. The system consists of three agents: Researcher, Writer, and Editor.
+
+## Agents
+- **Researcher** (Information Gatherer): Research the given blog topic to collect accurate, concise, and relevant factual notes and key points from reliable sources without copying content directly. Outputs: key_points, factual_notes
+- **Writer** (Content Generator): Transform the researched key points into a complete, original, well-structured blog post of 600-800 words. Outputs: draft_blog_post
+- **Editor** (Content Refiner): Review and refine the draft blog post for clarity, originality, and compliance. Outputs: final_blog_post
+
+## Topology
+- Researcher to Writer (sync)
+- Writer to Editor (sync)
+- Editor to User Interface (async)
+

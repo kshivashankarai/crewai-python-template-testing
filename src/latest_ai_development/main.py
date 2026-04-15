@@ -29,7 +29,7 @@ async def health_check():
 
 
 class TopicRequest(BaseModel):
-    topic: str
+    blog_topic: str
 
 class TopicResponse(BaseModel):
     result: str
@@ -40,8 +40,7 @@ def run():
     Run the crew.
     """
     inputs = {
-        'topic': 'Clawdbot',
-        'current_year': str(datetime.now().year)
+        'blog_topic': 'Your blog topic here'
     }
 
     try:
@@ -55,8 +54,7 @@ def train():
     Train the crew for a given number of iterations.
     """
     inputs = {
-        "topic": "Clawdbot",
-        'current_year': str(datetime.now().year)
+        'blog_topic': 'Your blog topic here'
     }
     try:
         LatestAiDevelopment().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
@@ -79,8 +77,7 @@ def test():
     Test the crew execution and returns the results.
     """
     inputs = {
-        "topic": "AI LLMs",
-        "current_year": str(datetime.now().year)
+        'blog_topic': 'Your blog topic here'
     }
 
     try:
@@ -119,8 +116,7 @@ def run_with_trigger():
 @app.post("/ask")
 async def ask(request: TopicRequest):
     inputs = {
-        "topic": request.topic,
-        "current_year": str(datetime.now().year)
+        "blog_topic": request.blog_topic
     }
 
     try:
